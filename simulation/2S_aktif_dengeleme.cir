@@ -1,0 +1,58 @@
+* 2S aktif hucre dengeleme - buck-boost yarim kopru, surum 2 (netlist; .asc ile ayni devre)
+R_E1 BATP OC1 30m
+C_B1 OC1 J {Ccell} ic={V1_0}
+R_E2 J OC2 30m
+C_B2 OC2 BATN {Ccell} ic={V2_0}
+R_F1 STACK BATP 10m
+R_F2 MID J 10m
+R_F3 0 BATN 10m
+C_IN1 STACK MID 100u ic={V1_0}
+C_IN2 MID 0 100u ic={V2_0}
+R_T2 MID ADC_MID 10k
+R_B2 ADC_MID 0 33k
+C_F2 ADC_MID 0 100n
+L1 SW MID 100u Rser=0.12
+R_SN SW SNB 10
+C_SN SNB 0 1n
+D_H SW STACK SS34_APX
+D_L 0 SW SS34_APX
+M_H STACK GH SW SW IRLZ44N_APX
+M_L SW GL 0 0 IRLZ44N_APX
+DZ_H SW GH DZ15
+R_GSH GH SW 10k
+R_GH HO GH 10
+V_HO HO SW PULSE(0 {Vdrv} {DT} {tr} {tr} {Ton} {Tsw})
+DZ_L 0 GL DZ15
+R_GSL GL 0 10k
+R_GL LO GL 10
+V_LO LO 0 PULSE(0 {Vdrv} {Td2} {tr} {tr} {Ton} {Tsw})
+R_T1 STACK ADC_STK 33k
+R_B1 ADC_STK 0 20k
+C_F1 ADC_STK 0 100n
+D_TVS 0 STACK TVS10
+.param fsw=25k Tsw={1/fsw} DT=520n Vdrv=12 tr=50n
+.param Ton={Tsw/2-DT-2*tr} Td2={Tsw/2+DT}
+.param V1_0=4.10 V2_0=3.90 Ccell=0.5
+.model IRLZ44N_APX VDMOS(Rg=2 Vto=1.7 Rd=13m Rs=6m Rb=12m Kp=40 Cgdmax=1.2n Cgdmin=0.12n Cgs=1.6n Cjo=0.5n Is=40p Vds=55 Ron=22m Qg=48n)
+.model SS34_APX D(Is=2u Rs=40m N=1.05 Cjo=250p BV=40 IBV=0.5m)
+.model DZ15 D(Is=1n Rs=5 N=1.5 BV=15 IBV=1m Cjo=50p)
+.model TVS10 D(Is=1n Rs=0.1 N=1.5 BV=10 IBV=1m Cjo=500p)
+.tran 0 600m 0 1u uic
+.meas tran IL_ort AVG I(L1) FROM 5m TO 25m
+.meas tran IL_tepe MAX I(L1) FROM 5m TO 25m
+.meas tran IL_vadi MIN I(L1) FROM 5m TO 25m
+.meas tran t_denge WHEN V(oc1,j)-V(oc2,batn)=30m FALL=1
+.meas tran V1_son FIND V(oc1,j) AT 600m
+.meas tran V2_son FIND V(oc2,batn) AT 600m
+.meas tran dV_son PARAM V1_son-V2_son
+.meas tran verim PARAM 100*(V2_son**2-V2_0**2)/(V1_0**2-V1_son**2)
+.meas tran IdH_tepe MAX Id(M_H)
+.meas tran VGS_H_tepe MAX V(gh,sw)
+.meas tran VGS_L_tepe MAX V(gl)
+.meas tran VSTACK_tepe MAX V(stack)
+.meas tran VSW_tepe MAX V(sw)
+.meas tran VSW_min MIN V(sw)
+.meas tran ADC_STK_ort AVG V(adc_stk) FROM 20m TO 25m
+.meas tran ADC_MID_ort AVG V(adc_mid) FROM 20m TO 25m
+.backanno
+.end

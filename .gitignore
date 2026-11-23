@@ -1,0 +1,18 @@
+# STM32CubeIDE derleme çıktıları
+Debug/
+Release/
+.settings/
+*.launch
+
+# KiCad
+*.kicad_prl
+*-backups/
+.history/
+fp-info-cache
+*.lck
+
+# LTspice çıktıları
+*.raw
+*.log
+*.op.raw
+*.net
