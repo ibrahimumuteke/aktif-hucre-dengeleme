@@ -1,6 +1,6 @@
 # 2S Li-İyon Bataryalar İçin Aktif Hücre Dengeleme
 
-> 🚧 **Geliştirme aşamasında.** Bu repo, **TÜBİTAK 2209-A** kapsamında kabul edilen *"İki Hücreli Lityum-İyon Bataryalar İçin Gerilim Tabanlı Aktif Dengeleme Yönetim Algoritmasının Geliştirilmesi ve Deneysel Doğrulanması"* araştırma projesinin benzetim, donanım ve gömülü yazılım çalışmalarını içerir.
+> 🚧 **Geliştirme aşamasında.** Bu repo, **TÜBİTAK 2209-A** programına başvurusu yapılan *"İki Hücreli Lityum-İyon Bataryalar İçin Gerilim Tabanlı Aktif Dengeleme Yönetim Algoritmasının Geliştirilmesi ve Deneysel Doğrulanması"* araştırma önerisinin benzetim, donanım ve gömülü yazılım çalışmalarını içerir.
 
 İki seri bağlı (2S) lityum-iyon hücre arasındaki gerilim farkını, fazla enerjiyi dirençte ısıya çevirmek yerine **bir bobin üzerinden yüksek gerilimli hücreden düşük gerilimli hücreye aktararak** gideren, STM32 kontrollü bir aktif dengeleme sistemi.
 
@@ -150,7 +150,7 @@ aktif-hucre-dengeleme/
 
 <br>
 
-**Active cell balancing for 2S Li-ion batteries** (work in progress, part of an accepted TÜBİTAK 2209-A undergraduate research project).
+**Active cell balancing for 2S Li-ion batteries** (work in progress, part of a research proposal submitted to the TÜBİTAK 2209-A undergraduate program).
 
 A single-inductor half-bridge buck-boost balancer driven by an STM32F103 at 25 kHz with 50% complementary PWM. Because the average inductor voltage equals half the cell-voltage difference, energy flows from the higher cell to the lower one with no separate direction decision. It uses an IR2104 gate driver and IRLZ44N MOSFETs, and an on-board resistive passive balancer is included for experimental comparison.
 
