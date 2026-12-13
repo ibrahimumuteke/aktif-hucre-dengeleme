@@ -61,6 +61,10 @@ void Error_Handler(void);
 #define LED_GPIO_Port GPIOC
 #define IR_SD_Pin GPIO_PIN_0
 #define IR_SD_GPIO_Port GPIOB
+#define PAS_ALT_Pin GPIO_PIN_12
+#define PAS_ALT_GPIO_Port GPIOB
+#define PAS_UST_Pin GPIO_PIN_13
+#define PAS_UST_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

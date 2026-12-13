@@ -1,0 +1,35 @@
+* 2S dengeleme
+R_E1 BATP OC1 30m
+C_B1 OC1 J 0.5 ic=4.05
+R_E2 J OC2 30m
+C_B2 OC2 BATN 0.5 ic=3.95
+R_F1 X1 BATP 10m
+R_S1 STACK X1 0.1
+R_F2 MID J 10m
+R_F3 X2 BATN 10m
+R_S2 0 X2 0.1
+C_IN1 STACK MID 100u ic=4.05 Rser=0.1
+C_IN2 MID 0 100u ic=3.95 Rser=0.1
+C_S1 STACK MID 10u ic=4.05 Rser=5m
+C_S2 MID 0 10u ic=3.95 Rser=5m
+C_S3 STACK 0 1u ic=8 Rser=5m
+R_T2 MID ADC_MID 10k
+R_B2 ADC_MID 0 33k
+C_F2 ADC_MID 0 100n ic=3.0314
+R_T1 STACK ADC_STK 33k
+R_B1 ADC_STK 0 20k
+C_F1 ADC_STK 0 100n ic=3.01887
+D_TVS 0 STACK TVS10
+R_P STACK MID 33.06
+.model IRLZ44N_APX VDMOS(Rg=2 Vto=1.7 Rd=13m Rs=6m Rb=12m Kp=40 Cgdmax=1.2n Cgdmin=0.12n Cgs=1.6n Cjo=0.5n Is=40p Vds=55 Ron=22m Qg=48n)
+.model SS34_APX D(Is=2u Rs=40m N=1.05 Cjo=250p BV=40 IBV=0.5m)
+.model DZ15 D(Is=1n Rs=5 N=1.5 BV=15 IBV=1m Cjo=50p)
+.model TVS10 D(Is=1n Rs=0.1 N=1.5 BV=10 IBV=1m Cjo=500p)
+.options plotwinsize=0
+.save V(oc1) V(j) V(oc2) V(batn)
+.tran 0 0.8 0 20u uic
+.meas tran t_denge WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran V1e FIND V(oc1)-V(j) WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran V2e FIND V(oc2)-V(batn) WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran dVson FIND V(oc1)-V(j)-(V(oc2)-V(batn)) AT 0.8
+.end

@@ -20,13 +20,14 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
+#include "i2c.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>
+#include "uygulama.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -36,14 +37,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-/* Gerilim bolucu direncleri (LTspice semasi, surum 2) */
-#define MID_UST_K   10   /* R_T2 */
-#define MID_ALT_K   33   /* R_B2 */
-#define STK_UST_K   33   /* R_T1 */
-#define STK_ALT_K   20   /* R_B1 */
-#define ESIK_MV 30
-#define MAKS_HUCRE_MV 4250
-#define MIN_HUCRE_MV  3000
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -54,16 +48,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-   uint16_t adc[2];
-   volatile uint8_t adc_hazir = 0;
-   uint8_t hata = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-void kopru_ac(void);
-void kopru_kapat(void);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -104,12 +95,9 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM1_Init();
   MX_USART1_UART_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  kopru_kapat();
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-  HAL_ADCEx_Calibration_Start(&hadc1);
-  char mesaj[] = "Aktif dengeleme sistemi basladi\r\n";
-     HAL_UART_Transmit(&huart1, (uint8_t*)mesaj, sizeof(mesaj) - 1, 100);
+  uygulama_baslat();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -118,48 +106,7 @@ int main(void)
   {
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
-	    /* 0) Olcumden once kopruyu durdur ve gerilimin oturmasini bekle */
-	    kopru_kapat();
-	    HAL_Delay(10);
-
-	    /* 1) Olcumu baslat ve bitmesini bekle */
-	    adc_hazir = 0;
-	    HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc, 2);
-	    uint32_t baslangic = HAL_GetTick();
-	    while (!adc_hazir && (HAL_GetTick() - baslangic < 10)) { }
-	    HAL_ADC_Stop_DMA(&hadc1);
-
-	    /* 2) ADC sayisini milivolta cevir */
-	    int32_t v_orta  = (int32_t)adc[0] * 3300 * (MID_UST_K + MID_ALT_K) / (4095 * MID_ALT_K);
-	    int32_t v_paket = (int32_t)adc[1] * 3300 * (STK_UST_K + STK_ALT_K) / (4095 * STK_ALT_K);
-	    int32_t v_alt = v_orta;
-	    int32_t v_ust = v_paket - v_orta;
-
-	    /* 2b) Koruma: hucre gerilimleri guvenli aralikta mi? */
-	    if (v_alt > MAKS_HUCRE_MV || v_ust > MAKS_HUCRE_MV ||
-	        v_alt < MIN_HUCRE_MV  || v_ust < MIN_HUCRE_MV)
-	    {
-	      hata = 1;
-	    }
-
-	    /* 3) Dengeleme karari */
-	    int32_t fark = v_alt - v_ust;
-	    if (fark < 0) fark = -fark;
-	    uint8_t dengeleme = (fark > ESIK_MV);
-	    if (dengeleme && !hata)
-	    {
-	      kopru_ac();
-	    }
-
-	    /* 4) Bilgisayara gonder: zaman, alt, ust, fark, durum */
-	    char satir[64];
-	    int uzunluk = snprintf(satir, sizeof(satir),   "%lu,%ld,%ld,%ld,%u,%u\r\n",
-	                           HAL_GetTick(), v_alt, v_ust,  fark, dengeleme, hata);
-	    HAL_UART_Transmit(&huart1, (uint8_t*)satir, uzunluk, 100);
-
-	    /* 5) LED ve dengeleme suresi */
-	    HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-	    HAL_Delay(hata ? 100 : 500);
+    uygulama_dongu();
   }
   /* USER CODE END 3 */
 }
@@ -211,23 +158,7 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
-{
-  if (hadc->Instance == ADC1)
-  {
-    adc_hazir = 1;
-  }
- }
 
-void kopru_ac(void)
-{
-  HAL_GPIO_WritePin(IR_SD_GPIO_Port, IR_SD_Pin, GPIO_PIN_SET);
-}
-
-void kopru_kapat(void)
-{
-  HAL_GPIO_WritePin(IR_SD_GPIO_Port, IR_SD_Pin, GPIO_PIN_RESET);
-}
 /* USER CODE END 4 */
 
 /**
@@ -237,7 +168,8 @@ void kopru_kapat(void)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
+  /* Hata: once butun cikislari kapat, sonra dur */
+  cikislari_kapat();
   __disable_irq();
   while (1)
   {

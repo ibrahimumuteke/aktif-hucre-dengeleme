@@ -1,0 +1,53 @@
+* 2S dengeleme
+R_E1 BATP OC1 30m
+C_B1 OC1 J 0.5 ic=4.1
+R_E2 J OC2 30m
+C_B2 OC2 BATN 0.5 ic=3.9
+R_F1 X1 BATP 10m
+R_S1 STACK X1 0.1
+R_F2 MID J 10m
+R_F3 X2 BATN 10m
+R_S2 0 X2 0.1
+C_IN1 STACK MID 100u ic=4.1 Rser=0.1
+C_IN2 MID 0 100u ic=3.9 Rser=0.1
+C_S1 STACK MID 10u ic=4.1 Rser=5m
+C_S2 MID 0 10u ic=3.9 Rser=5m
+C_S3 STACK 0 1u ic=8 Rser=5m
+R_T2 MID ADC_MID 10k
+R_B2 ADC_MID 0 33k
+C_F2 ADC_MID 0 100n ic=2.99302
+R_T1 STACK ADC_STK 33k
+R_B1 ADC_STK 0 20k
+C_F1 ADC_STK 0 100n ic=3.01887
+D_TVS 0 STACK TVS10
+L1 SW MID 100u Rser=0.027
+R_SN SW SNB 10
+C_SN SNB 0 1n
+D_H SW STACK SS34_APX
+D_L 0 SW SS34_APX
+M_H STACK GH SW SW IRLZ44N_APX
+M_L SW GL 0 0 IRLZ44N_APX
+DZ_H SW GH DZ15
+R_GSH GH SW 10k
+R_GH HO GH 10
+DZ_L 0 GL DZ15
+R_GSL GL 0 10k
+R_GL LO GL 10
+V_HO HO SW PULSE(0 12 {DT} 50n 50n {Ton+MT+DU} {Tsw})
+V_LO LO 0 PULSE(0 12 {Tsw/2+DT+MT+DU} 50n 50n {Ton-MT-DU} {Tsw})
+.param fsw=25k Tsw={1/fsw} DT=520n Ton={Tsw/2-DT-100n} MT=0 DU=0
+.model IRLZ44N_APX VDMOS(Rg=2 Vto=1.7 Rd=13m Rs=6m Rb=12m Kp=40 Cgdmax=1.2n Cgdmin=0.12n Cgs=1.6n Cjo=0.5n Is=40p Vds=55 Ron=22m Qg=48n)
+.model SS34_APX D(Is=2u Rs=40m N=1.05 Cjo=250p BV=40 IBV=0.5m)
+.model DZ15 D(Is=1n Rs=5 N=1.5 BV=15 IBV=1m Cjo=50p)
+.model TVS10 D(Is=1n Rs=0.1 N=1.5 BV=10 IBV=1m Cjo=500p)
+.options plotwinsize=0
+.save V(oc1) V(j) V(oc2) V(batn) I(L1)
+.tran 0 0.45 0 1u uic
+.meas tran t_denge WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran V1e FIND V(oc1)-V(j) WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran V2e FIND V(oc2)-V(batn) WHEN V(oc1)-V(j)-(V(oc2)-V(batn))=30m FALL=1
+.meas tran dVson FIND V(oc1)-V(j)-(V(oc2)-V(batn)) AT 0.45
+.meas tran ILavg AVG I(L1) FROM 5m TO 25m
+.meas tran ILmax MAX I(L1) FROM 5m TO 25m
+.meas tran ILmin MIN I(L1) FROM 5m TO 25m
+.end
